@@ -36,6 +36,16 @@ static int runChild(int writeFd, const Calculations & jobs, const CircleSet & ci
   }
 }
 
+static bool waitForStart(int readFd)
+{
+  bool started = false;
+  ssize_t bytes = 0;
+  do {
+    bytes = read(readFd, &started, sizeof(started));
+  } while ((bytes < 0) && (errno == EINTR));
+  return (bytes == sizeof(started)) && started;
+}
+
 static pid_t waitForChild(pid_t pid, bool wait)
 {
   const int options = wait ? 0 : WNOHANG;
@@ -78,13 +88,7 @@ void startCalculation(Calculations & jobs, const std::string & name, const Circl
   }
 
   close(writeFd);
-  bool started = false;
-  ssize_t bytes = 0;
-  do {
-    bytes = read(readFd, &started, sizeof(started));
-  } while ((bytes < 0) && (errno == EINTR));
-
-  if ((bytes != sizeof(started)) || !started) {
+  if (!waitForStart(readFd)) {
     close(readFd);
     waitForChild(pid, true);
     jobs.erase(name);
