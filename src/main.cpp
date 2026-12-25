@@ -15,6 +15,8 @@
 #include "Geometry.h"
 #include "ProcessManager.h"
 
+constexpr char invalidCommandMessage[] = "<INVALID COMMAND>\n";
+
 struct Program
 {
   std::map<std::string, Circle> circles;
@@ -130,7 +132,7 @@ static void printResult(const std::string & name, const Calculation & calculatio
   if (calculation.state == State::Running) {
     std::cout << name << " <IN PROGRESS>\n";
   } else if (calculation.state == State::Failed) {
-    std::cout << "<INVALID COMMAND>\n";
+    std::cout << invalidCommandMessage;
   } else {
     const auto & result = calculation.result;
     std::cout << name << ' ' << result.milliseconds << ' ' << result.area << '\n';
@@ -139,6 +141,7 @@ static void printResult(const std::string & name, const Calculation & calculatio
 
 static void executeCommand(Program & program, const std::string & line)
 {
+  constexpr char waitCommand[] = "wait";
   std::istringstream input(line);
   std::string command{};
   if (!(input >> command)) {
@@ -167,10 +170,10 @@ static void executeCommand(Program & program, const std::string & line)
   } else if (command == "frameset") {
     checkEnd(input);
     printFrame(getFrame(program.sets.at(name)));
-  } else if ((command == "status") || (command == "wait")) {
+  } else if ((command == "status") || (command == waitCommand)) {
     checkEnd(input);
     auto & calculation = program.calculations.at(name);
-    const bool wait = command == "wait";
+    const bool wait = (command == waitCommand);
     updateCalculation(calculation, wait);
     printResult(name, calculation);
   } else {
@@ -190,7 +193,7 @@ int main()
     try {
       executeCommand(program, line);
     } catch (const std::exception &) {
-      std::cout << "<INVALID COMMAND>\n";
+      std::cout << invalidCommandMessage;
     }
     std::cout.flush();
   }

@@ -30,7 +30,7 @@ static int runChild(int writeFd, const Calculations & jobs, const CircleSet & ci
     };
     const Result result = runSimulation(circles, simulation, confirmStart);
     const auto bytes = write(writeFd, &result, sizeof(result));
-    return bytes == sizeof(result) ? EXIT_SUCCESS : EXIT_FAILURE;
+    return (bytes == sizeof(result)) ? EXIT_SUCCESS : EXIT_FAILURE;
   } catch (const std::exception &) {
     return EXIT_FAILURE;
   }

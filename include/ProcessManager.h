@@ -15,10 +15,12 @@ enum class State
   Failed
 };
 
+inline constexpr int invalidFd = -1;
+
 struct Calculation
 {
   pid_t pid = 0;
-  int readFd = -1;
+  int readFd = invalidFd;
   State state = State::Failed;
   Result result{};
 };
